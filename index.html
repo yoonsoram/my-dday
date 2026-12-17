@@ -62,7 +62,7 @@ button {
 
 <div class="widget" id="widget">
   <button class="settings" onclick="toggle()">⚙</button>
-  <div id="title">୨୧ My D-day ୨୧</div>
+  <div id="title">My D-day</div>
   <div id="dday">D-?</div>
   <div id="date"></div>
 
@@ -90,7 +90,7 @@ try {
 
 function render() {
   el("title").textContent =
-    "୨୧ " + (data.name || "My D-day") + " ୨୧";
+    data.name || "My D-day";
 
   el("widget").style.background =
     data.color || "#FAE9F1";
