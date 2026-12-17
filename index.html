@@ -3,107 +3,54 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   background: transparent;
   font-family: Georgia, serif;
   text-align: center;
+  color: #000000;
 }
+
 .widget {
-  position: relative;
-  background: #FAE9F1;
-  color: #987582;
+  background: #FFFFFF;
   border-radius: 8px;
   padding: 20px;
 }
-#title { font-size: 14px; }
+
+#title {
+  font-size: 14px;
+}
+
 #dday {
   font-size: 36px;
   font-weight: bold;
   margin: 8px 0;
 }
-#date { font-size: 12px; }
-.settings {
-  position: absolute;
-  right: 10px;
-  top: 8px;
-  background: none;
-  border: none;
-  color: #987582;
-  cursor: pointer;
-}
-#panel {
-  margin-top: 15px;
+
+#date {
   font-size: 12px;
-}
-input {
-  display: block;
-  margin: 8px auto;
-  padding: 7px;
-  max-width: 100%;
-  border: 1px solid #DEC6D1;
-  border-radius: 5px;
-}
-button {
-  cursor: pointer;
-  color: #987582;
-}
-.save {
-  border: 0;
-  border-radius: 5px;
-  padding: 8px 20px;
-  background: white;
 }
 </style>
 </head>
+
 <body>
 
-<div class="widget" id="widget">
-  <button class="settings" onclick="toggle()">⚙</button>
-  <div id="title">My D-day</div>
-  <div id="dday">D-?</div>
+<div class="widget">
+  <div id="title">My Birthday</div>
+  <div id="dday"></div>
   <div id="date"></div>
-
-  <div id="panel" hidden>
-    제목
-    <input id="nameInput" type="text">
-    목표 날짜
-    <input id="dateInput" type="date">
-    배경 색상
-    <input id="colorInput" type="color" value="#FAE9F1">
-    글자 색상
-    <input id="textInput" type="color" value="#987582">
-    <button class="save" onclick="save()">저장</button>
-    <div id="notice"></div>
-  </div>
 </div>
 
 <script>
-const el = id => document.getElementById(id);
-let data = {};
+const targetDate = "2027-07-12";
 
-try {
-  data = JSON.parse(localStorage.getItem("myDday") || "{}");
-} catch (e) {}
-
-function render() {
-  el("title").textContent =
-    data.name || "My D-day";
-
-  el("widget").style.background =
-    data.color || "#FAE9F1";
-
-  el("widget").style.color =
-    data.text || "#987582";
-
-  if (!data.date) {
-    el("dday").textContent = "D-?";
-    el("date").textContent = "";
-    return;
-  }
-
+function update() {
   const today = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Asia/Seoul",
     year: "numeric",
@@ -112,54 +59,22 @@ function render() {
   }).format(new Date());
 
   const days = Math.round(
-    (Date.parse(data.date) - Date.parse(today))
+    (Date.parse(targetDate) - Date.parse(today))
     / 86400000
   );
 
-  el("dday").textContent =
+  document.getElementById("dday").textContent =
     days === 0 ? "D-DAY" :
     days > 0 ? "D-" + days :
     "D+" + Math.abs(days);
 
-  el("date").textContent =
-    data.date.replaceAll("-", ".");
+  document.getElementById("date").textContent =
+    targetDate.replaceAll("-", ".");
 }
 
-function toggle() {
-  el("panel").hidden = !el("panel").hidden;
-}
-
-function save() {
-  if (!el("dateInput").value) {
-    el("notice").textContent = "날짜를 선택해 주세요.";
-    return;
-  }
-
-  data = {
-    name: el("nameInput").value,
-    date: el("dateInput").value,
-    color: el("colorInput").value,
-    text: el("textInput").value
-  };
-
-  render();
-
-  try {
-    localStorage.setItem("myDday", JSON.stringify(data));
-    el("panel").hidden = true;
-  } catch (e) {
-    el("notice").textContent =
-      "브라우저 저장이 제한되어 설정이 유지되지 않을 수 있습니다.";
-  }
-}
-
-el("nameInput").value = data.name || "";
-el("dateInput").value = data.date || "";
-el("colorInput").value = data.color || "#FAE9F1";
-el("textInput").value = data.text || "#987582";
-
-render();
-setInterval(render, 1000);
+update();
+setInterval(update, 1000);
 </script>
+
 </body>
 </html>
